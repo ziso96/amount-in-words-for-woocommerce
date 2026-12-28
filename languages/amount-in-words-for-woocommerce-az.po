@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: az\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgid "Amount in words"
+msgstr "Məbləğ sözlə"
+
+msgid "Writes the order total in words under the total."
+msgstr "Sifarişin yekun məbləğini altında sözlə yazır."
+
+msgid "Language of the words"
+msgstr "Sözlərin dili"
+
+msgid "Where to show"
+msgstr "Harada göstərilsin"
+
+msgid "Order pages and emails"
+msgstr "Sifariş səhifələri və emaillər"
+
+msgid "Admin order screen"
+msgstr "Admin paneldə sifariş səhifəsi"
+
+msgid "Zero coins"
+msgstr "Sıfır qəpik"
+
+msgid "Write the coins even when they are zero"
+msgstr "Qəpik sıfır olsa da yazılsın"
+
+msgid "Amount in words:"
+msgstr "Məbləğ sözlə:"
