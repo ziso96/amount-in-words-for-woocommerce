@@ -14,6 +14,12 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Settings {
 
+	private const LANGUAGES = array(
+		'az' => 'Azərbaycanca',
+		'en' => 'English',
+		'ru' => 'Русский',
+	);
+
 	/** Adds the hook. */
 	public static function register(): void {
 		add_filter( 'woocommerce_get_settings_general', array( self::class, 'add_fields' ) );
@@ -21,9 +27,10 @@ final class Settings {
 
 	/** Language of the words: the saved choice, or the site language. */
 	public static function language(): string {
-		$default = str_starts_with( get_locale(), 'az' ) ? 'az' : 'en';
+		$site    = substr( get_locale(), 0, 2 );
+		$default = isset( self::LANGUAGES[ $site ] ) ? $site : 'en';
 		$saved   = get_option( 'aiw_language', $default );
-		return in_array( $saved, array( 'az', 'en' ), true ) ? $saved : $default;
+		return is_string( $saved ) && isset( self::LANGUAGES[ $saved ] ) ? $saved : $default;
 	}
 
 	/**
@@ -56,10 +63,7 @@ final class Settings {
 					'type'    => 'select',
 					'title'   => __( 'Language of the words', 'amount-in-words-for-woocommerce' ),
 					'default' => self::language(),
-					'options' => array(
-						'az' => 'Azərbaycanca',
-						'en' => 'English',
-					),
+					'options' => self::LANGUAGES,
 				),
 				array(
 					'id'      => 'aiw_customer',

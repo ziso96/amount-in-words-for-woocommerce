@@ -1,0 +1,34 @@
+msgid ""
+msgstr ""
+"Language: ru_RU\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Settings"
+msgstr "Настройки"
+
+msgid "Amount in words"
+msgstr "Сумма прописью"
+
+msgid "Writes the order total in words under the total."
+msgstr "Пишет сумму заказа прописью под итогом."
+
+msgid "Language of the words"
+msgstr "Язык суммы прописью"
+
+msgid "Where to show"
+msgstr "Где показывать"
+
+msgid "Order pages and emails"
+msgstr "Страницы заказа и письма"
+
+msgid "Admin order screen"
+msgstr "Страница заказа в админке"
+
+msgid "Zero coins"
+msgstr "Ноль копеек"
+
+msgid "Write the coins even when they are zero"
+msgstr "Писать копейки, даже если их ноль"
+
+msgid "Amount in words:"
+msgstr "Сумма прописью:"

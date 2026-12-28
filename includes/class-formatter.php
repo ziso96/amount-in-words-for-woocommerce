@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Formatter {
 
-	/** Unit names. English: one, many, one (minor), many (minor). Azerbaijani: major, minor. */
+	/** Unit names. English: one, many, one (minor), many (minor). Azerbaijani: major, minor. Russian: forms for 1, 2 and 5. */
 	private const UNITS = array(
 		'en' => array(
 			'AZN' => array( 'manat', 'manat', 'qapik', 'qapik' ),
@@ -32,6 +32,14 @@ final class Formatter {
 			'TRY' => array( 'türk lirəsi', 'quruş' ),
 			'RUB' => array( 'rubl', 'qəpik' ),
 		),
+		'ru' => array(
+			'AZN' => array( array( 'манат', 'маната', 'манатов' ), array( 'гяпик', 'гяпика', 'гяпиков' ) ),
+			'USD' => array( array( 'доллар', 'доллара', 'долларов' ), array( 'цент', 'цента', 'центов' ) ),
+			'EUR' => array( array( 'евро', 'евро', 'евро' ), array( 'цент', 'цента', 'центов' ) ),
+			'GBP' => array( array( 'фунт стерлингов', 'фунта стерлингов', 'фунтов стерлингов' ), array( 'пенс', 'пенса', 'пенсов' ) ),
+			'TRY' => array( array( 'турецкая лира', 'турецкие лиры', 'турецких лир' ), array( 'куруш', 'куруша', 'курушей' ) ),
+			'RUB' => array( array( 'рубль', 'рубля', 'рублей' ), array( 'копейка', 'копейки', 'копеек' ) ),
+		),
 	);
 
 	/**
@@ -39,7 +47,7 @@ final class Formatter {
 	 *
 	 * @param string $amount     Decimal amount with a dot, for example "12.50".
 	 * @param string $currency   ISO currency code.
-	 * @param string $language   "az" or "en".
+	 * @param string $language   "az", "en" or "ru".
 	 * @param bool   $show_zero  Write the minor unit even when it is zero.
 	 */
 	public static function format( string $amount, string $currency, string $language, bool $show_zero = false ): string {
@@ -53,10 +61,20 @@ final class Formatter {
 
 		if ( null === $units ) {
 			// Unknown currency: "One hundred KZT 50/100", as it is written on cheques.
-			$words = 'az' === $language ? Azerbaijani_Words::convert( $whole ) : English_Words::convert( $whole );
+			$words = match ( $language ) {
+				'az' => Azerbaijani_Words::convert( $whole ),
+				'ru' => Russian_Words::convert( $whole ),
+				default => English_Words::convert( $whole ),
+			};
 			$text  = $words . ' ' . $currency . ( $cents || $show_zero ? sprintf( ' %02d/100', $cents ) : '' );
 		} elseif ( 'az' === $language ) {
 			$text = Azerbaijani_Words::money( sprintf( '%d.%02d', $whole, $cents ), $units[0], $units[1], $show_zero );
+		} elseif ( 'ru' === $language ) {
+			// "Лира" and "копейка" are feminine: "две копейки", but "два рубля".
+			$text = Russian_Words::convert( $whole, 'TRY' === $currency ) . ' ' . $units[0][ Russian_Words::form( $whole ) ];
+			if ( $cents || $show_zero ) {
+				$text .= ' ' . Russian_Words::convert( $cents, 'RUB' === $currency ) . ' ' . $units[1][ Russian_Words::form( $cents ) ];
+			}
 		} else {
 			$text = English_Words::convert( $whole ) . ' ' . $units[ 1 === $whole ? 0 : 1 ];
 			if ( $cents || $show_zero ) {
@@ -64,6 +82,10 @@ final class Formatter {
 			}
 		}
 
-		return 'az' === $language ? Azerbaijani_Words::capitalizeFirst( $text ) : ucfirst( $text );
+		return match ( $language ) {
+			'az' => Azerbaijani_Words::capitalizeFirst( $text ),
+			'ru' => Russian_Words::capitalize( $text ),
+			default => ucfirst( $text ),
+		};
 	}
 }

@@ -9,7 +9,7 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
 define( 'ABSPATH', __DIR__ );
-foreach ( array( 'azerbaijani-words', 'english-words', 'formatter' ) as $file ) {
+foreach ( array( 'azerbaijani-words', 'english-words', 'russian-words', 'formatter' ) as $file ) {
 	require __DIR__ . "/../includes/class-$file.php";
 }
 $cases  = array(
@@ -31,6 +31,14 @@ $cases  = array(
 	array( '1.005', 'KWD', 'en', false, '' ),
 	array( '-5.00', 'USD', 'en', false, '' ),
 	array( 'abc', 'USD', 'en', false, '' ),
+	array( '1.01', 'RUB', 'ru', false, 'Один рубль одна копейка' ),
+	array( '2.02', 'RUB', 'ru', false, 'Два рубля две копейки' ),
+	array( '11.12', 'RUB', 'ru', false, 'Одиннадцать рублей двенадцать копеек' ),
+	array( '12.50', 'AZN', 'ru', false, 'Двенадцать манатов пятьдесят гяпиков' ),
+	array( '1121.00', 'USD', 'ru', true, 'Одна тысяча сто двадцать один доллар ноль центов' ),
+	array( '2000002', 'TRY', 'ru', false, 'Два миллиона две турецкие лиры' ),
+	array( '3', 'EUR', 'ru', false, 'Три евро' ),
+	array( '102.50', 'KZT', 'ru', false, 'Сто два KZT 50/100' ),
 	array( '5', 'USD', 'xx', false, '' ),
 );
 $failed = 0;
@@ -75,15 +83,24 @@ $en = array_flip( array( 'zero', 'one', 'two', 'three', 'four', 'five', 'six', '
 	+ array( 'twenty' => 20, 'thirty' => 30, 'forty' => 40, 'fifty' => 50, 'sixty' => 60, 'seventy' => 70, 'eighty' => 80, 'ninety' => 90 )
 	+ array( 'hundred' => 100, 'thousand' => 1000, 'million' => 10 ** 6, 'billion' => 10 ** 9, 'trillion' => 10 ** 12 );
 
+$ru = array_flip( array( 'ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять', 'одиннадцать', 'двенадцать', 'тринадцать', 'четырнадцать', 'пятнадцать', 'шестнадцать', 'семнадцать', 'восемнадцать', 'девятнадцать' ) )
+	+ array( 'одна' => 1, 'две' => 2, 'двадцать' => 20, 'тридцать' => 30, 'сорок' => 40, 'пятьдесят' => 50, 'шестьдесят' => 60, 'семьдесят' => 70, 'восемьдесят' => 80, 'девяносто' => 90 )
+	+ array( 'сто' => 100, 'двести' => 200, 'триста' => 300, 'четыреста' => 400, 'пятьсот' => 500, 'шестьсот' => 600, 'семьсот' => 700, 'восемьсот' => 800, 'девятьсот' => 900 )
+	+ array_fill_keys( array( 'тысяча', 'тысячи', 'тысяч' ), 1000 )
+	+ array_fill_keys( array( 'миллион', 'миллиона', 'миллионов' ), 10 ** 6 )
+	+ array_fill_keys( array( 'миллиард', 'миллиарда', 'миллиардов' ), 10 ** 9 )
+	+ array_fill_keys( array( 'триллион', 'триллиона', 'триллионов' ), 10 ** 12 );
+
 $checked = 0;
 $numbers = array_merge( range( 0, 100000 ), array_map( static fn() => random_int( 100001, 10 ** 15 - 1 ), range( 1, 20000 ) ) );
 foreach ( $numbers as $number ) {
 	++$checked;
 	if ( words_to_number( Zulfu\AmountInWords\Azerbaijani_Words::convert( $number ), $az ) !== $number
-		|| words_to_number( Zulfu\AmountInWords\English_Words::convert( $number ), $en ) !== $number ) {
+		|| words_to_number( Zulfu\AmountInWords\English_Words::convert( $number ), $en ) !== $number
+		|| words_to_number( Zulfu\AmountInWords\Russian_Words::convert( $number ), $ru ) !== $number ) {
 		++$failed;
 		echo "FAIL round trip: $number\n";
 	}
 }
-echo count( $cases ), " examples and $checked numbers checked in both languages, $failed failed\n";
+echo count( $cases ), " examples and $checked numbers checked in three languages, $failed failed\n";
 exit( $failed ? 1 : 0 );
